@@ -46,3 +46,44 @@ use mycluster_wal2mongo_w2m_slot1;
 db.pg1_tbl_test.deleteOne( { id: NumberInt("1") } );
 ```
 
+* terminal `pg_recvlogical` and login mongoDB
+```
+[root@90294ef67a55 /]# mongo
+MongoDB shell version v4.2.5
+```
+
+* copy the insert output and check result
+```
+> use mycluster_wal2mongo_w2m_slot1;
+switched to db mycluster_wal2mongo_w2m_slot1
+> db.pg1_tbl_tese.insertOne( { id: NumberInt("1"), data:"Hello wal2mongo" } );
+{
+	"acknowledged" : true,
+	"insertedId" : ObjectId("5e91f55b6ad977fab8aa3659")
+}
+> 
+> db.pg1_tbl_tese.find();
+{ "_id" : ObjectId("5e91f55b6ad977fab8aa3659"), "id" : 1, "data" : "Hello wal2mongo" }
+> 
+```
+
+* copy the update output and check the result
+```
+> use mycluster_wal2mongo_w2m_slot1;
+switched to db mycluster_wal2mongo_w2m_slot1
+> db.pg1_tbl_tese.updateOne( { id: NumberInt("1") }, { $set:  { id: NumberInt("1"), data:"Hello, \`wal2mongo!\`" } } );
+{ "acknowledged" : true, "matchedCount" : 1, "modifiedCount" : 1 }
+> 
+> db.pg1_tbl_tese.find();
+{ "_id" : ObjectId("5e91f55b6ad977fab8aa3659"), "id" : 1, "data" : "Hello, `wal2mongo!`" }
+> 
+```
+
+* copy the delete output and check the result
+```
+> db.pg1_tbl_tese.deleteOne( { id: NumberInt("1") } );
+{ "acknowledged" : true, "deletedCount" : 1 }
+> 
+> db.pg1_tbl_tese.find();
+> 
+```
