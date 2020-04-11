@@ -28,21 +28,21 @@ $ docker exec -it mongo bash
 * login `pg1` and create a table and perform 
 ```
 $ docker exec -it pg1 bash
-wal2mongo=# CREATE TABLE pg1_tbl_tese (id SERIAL PRIMARY KEY, data TEXT);
-wal2mongo=# ALTER TABLE pg1_tbl_tese REPLICA IDENTITY FULL;
+wal2mongo=# CREATE TABLE pg1_tbl_test (id SERIAL PRIMARY KEY, data TEXT);
+wal2mongo=# ALTER TABLE pg1_tbl_test REPLICA IDENTITY FULL;
 
-wal2mongo=# INSERT INTO pg1_tbl_tese (data) VALUES ('Hello wal2mongo');
-wal2mongo=# UPDATE pg1_tbl_tese SET data = 'Hello, \`wal2mongo!\`' WHERE id = 1;
-wal2mongo=# DELETE FROM pg1_tbl_tese WHERE id = 1;
+wal2mongo=# INSERT INTO pg1_tbl_test (data) VALUES ('Hello wal2mongo');
+wal2mongo=# UPDATE pg1_tbl_test SET data = 'Hello, \`wal2mongo!\`' WHERE id = 1;
+wal2mongo=# DELETE FROM pg1_tbl_test WHERE id = 1;
 ```
 
 * back to `mongo` console an the changes should be something like below
 ```
 use mycluster_wal2mongo_w2m_slot1;
-db.pg1_tbl_tese.insertOne( { id: NumberInt("1"), data:"Hello wal2mongo" } );
+db.pg1_tbl_test.insertOne( { id: NumberInt("1"), data:"Hello wal2mongo" } );
 use mycluster_wal2mongo_w2m_slot1;
-db.pg1_tbl_tese.updateOne( { id: NumberInt("1") }, { $set:  { id: NumberInt("1"), data:"Hello, \`wal2mongo!\`" } } );
+db.pg1_tbl_test.updateOne( { id: NumberInt("1") }, { $set:  { id: NumberInt("1"), data:"Hello, \`wal2mongo!\`" } } );
 use mycluster_wal2mongo_w2m_slot1;
-db.pg1_tbl_tese.deleteOne( { id: NumberInt("1") } );
+db.pg1_tbl_test.deleteOne( { id: NumberInt("1") } );
 ```
 
