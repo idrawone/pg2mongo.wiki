@@ -1,0 +1,48 @@
+Welcome to the pg2mongo wiki!
+#### Replicate one single PostgreSQL instance
+To replicate PostgreSQL database using the extension Logical Decoding Output Plugin `wal2mongo` in MongoDB, build on `postgres` container, i.e. `pg1`, and then build one `mongo` container, i.e. `mongo` following below commands.
+* build p2m-network
+```
+docker network create --driver bridge p2m-network
+```
+
+* build volumes for `postgres` and `mongo` containers
+```
+docker volume create pg1data
+docker volume create mgdata
+```
+
+* build containers `pg` and `mongo`, bind to `p2m-network`, and map the corresponding volume. 
+``` 
+docker run --name pg1 --network p2m-network -v pg1data:/var/lib/pgsql/12/data/ -d postgres:12.2
+docker run --name mongo --network p2m-network -v mgdata:/data/db -d mongo:4.2.5
+```
+
+* login `mongo` and setup a replication slot, then start to steam the changes
+```
+$ docker exec -it mongo bash
+[root@90294ef67a55 /]# pg_recvlogical -d wal2mongo -h pg1 -U postgres --slot w2m_slot1 --create-slot --plugin=wal2mongo 
+[root@90294ef67a55 /]# pg_recvlogical -d wal2mongo -h pg1 -U postgres --slot w2m_slot1 --start -f -
+```
+
+* login `pg1` and create a table and perform 
+```
+$ docker exec -it pg1 bash
+wal2mongo=# CREATE TABLE pg1_tbl_tese (id SERIAL PRIMARY KEY, data TEXT);
+wal2mongo=# ALTER TABLE pg1_tbl_tese REPLICA IDENTITY FULL;
+
+wal2mongo=# INSERT INTO pg1_tbl_tese (data) VALUES ('Hello wal2mongo');
+wal2mongo=# UPDATE pg1_tbl_tese SET data = 'Hello, \`wal2mongo!\`' WHERE id = 1;
+wal2mongo=# DELETE FROM pg1_tbl_tese WHERE id = 1;
+```
+
+* back to `mongo` console an the changes should be something like below
+```
+use mycluster_wal2mongo_w2m_slot1;
+db.pg1_tbl_tese.insertOne( { id: NumberInt("1"), data:"Hello wal2mongo" } );
+use mycluster_wal2mongo_w2m_slot1;
+db.pg1_tbl_tese.updateOne( { id: NumberInt("1") }, { $set:  { id: NumberInt("1"), data:"Hello, \`wal2mongo!\`" } } );
+use mycluster_wal2mongo_w2m_slot1;
+db.pg1_tbl_tese.deleteOne( { id: NumberInt("1") } );
+```
+
