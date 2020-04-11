@@ -3,19 +3,19 @@ Welcome to the pg2mongo wiki!
 To replicate PostgreSQL database using the extension Logical Decoding Output Plugin `wal2mongo` in MongoDB, build on `postgres` container, i.e. `pg1`, and then build one `mongo` container, i.e. `mongo` following below commands.
 * build p2m-network
 ```
-docker network create --driver bridge p2m-network
+$ docker network create --driver bridge p2m-network
 ```
 
 * build volumes for `postgres` and `mongo` containers
 ```
-docker volume create pg1data
-docker volume create mgdata
+$ docker volume create pg1data
+$ docker volume create mgdata
 ```
 
 * build containers `pg` and `mongo`, bind to `p2m-network`, and map the corresponding volume. 
 ``` 
-docker run --name pg1 --network p2m-network -v pg1data:/var/lib/pgsql/12/data/ -d postgres:12.2
-docker run --name mongo --network p2m-network -v mgdata:/data/db -d mongo:4.2.5
+$ docker run --name pg1 --network p2m-network -v pg1data:/var/lib/pgsql/12/data/ -d postgres:12.2
+$ docker run --name mongo --network p2m-network -v mgdata:/data/db -d mongo:4.2.5
 ```
 
 * login `mongo` and setup a replication slot, then start to steam the changes
